@@ -12,7 +12,7 @@ mkdir -p "$HOME" "$PROFILE/extensions" "$WORK/data" /out
 rm -f /out/results.json /out/screenshot-*.png
 cp "$XPI" "$PROFILE/extensions/seekbook@ils-forschung.de.xpi"
 # Optional real ZotSeek (E2E_ZOTSEEK_XPI in run.sh) for the local-mode scenario.
-[ -f /zotseek.xpi ] && cp /zotseek.xpi "$PROFILE/extensions/zotseek@zotero.org.xpi"
+[ -f /zotseek.xpi ] && cp /zotseek.xpi "$PROFILE/extensions/${ZOTSEEK_ID:-zotseek@zotero.org}.xpi"
 
 cat > "$PROFILE/user.js" <<PREFS
 user_pref("extensions.autoDisableScopes", 0);

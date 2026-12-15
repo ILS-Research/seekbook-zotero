@@ -29,7 +29,12 @@ mkdir -p e2e/out test/assets
 # Optional: the real ZotSeek ILS fork for the local-mode scenario, e.g.
 #   E2E_ZOTSEEK_XPI=../zotero_selfhost_src/data/downloads/zotseek/zotseek-1.22.4.9-ils.xpi ./e2e/run.sh
 EXTRA=()
-[ -n "${E2E_ZOTSEEK_XPI:-}" ] && EXTRA+=(-v "$(realpath "$E2E_ZOTSEEK_XPI")":/zotseek.xpi:ro)
+# The profile file must be named after the add-on ID (ZotSeekILS: zotseek-ils@ils-forschung.de, older builds and
+# upstream: zotseek@zotero.org), so it is read from the XPI.
+if [ -n "${E2E_ZOTSEEK_XPI:-}" ]; then
+  ZOTSEEK_ID=$(python3 -c 'import json,sys,zipfile; print(json.loads(zipfile.ZipFile(sys.argv[1]).read("manifest.json"))["applications"]["zotero"]["id"])' "$E2E_ZOTSEEK_XPI")
+  EXTRA+=(-v "$(realpath "$E2E_ZOTSEEK_XPI")":/zotseek.xpi:ro -e ZOTSEEK_ID="$ZOTSEEK_ID")
+fi
 
 "${DOCKER[@]}" run --rm -u "$(id -u):$(id -g)" "${EXTRA[@]}" \
   -v "$PWD/dist":/dist:ro -v "$PWD/e2e/out":/out \
